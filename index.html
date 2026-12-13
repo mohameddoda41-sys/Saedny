@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ساعدني — دليل الخدمات والصيانة حولك</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-database-compat.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af',
+              900: '#0f172a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hero-pattern {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-pattern::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+      pointer-events: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .card-hover {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.12);
+    }
+    .modal-backdrop {
+      animation: fadeIn 0.18s ease-out;
+    }
+    .modal-panel {
+      animation: slideUp 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .star-btn {
+      transition: transform 0.12s ease;
+    }
+    .star-btn:hover {
+      transform: scale(1.18);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== TOP NAVIGATION ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="app-logo-trigger" type="button" class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shadow-sm shrink-0 select-none active:scale-95 transition-transform" aria-label="شعار ساعدني">
+          <i data-lucide="wrench" class="w-5 h-5"></i>
+        </button>
+        <div class="min-w-0">
+          <h1 id="nav-app-name" class="text-base sm:text-lg font-extrabold text-slate-900 truncate leading-tight">ساعدني</h1>
+          <p id="nav-area-subtitle" class="text-xs text-slate-500 truncate">دليل الصيانة والخدمات القريبة منك</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-switch-public" type="button" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          <span>واجهة العملاء</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== PUBLIC CUSTOMER VIEW ==================== -->
+  <main id="public-view" class="flex-1">
+    <!-- Hero & Search -->
+    <section class="hero-pattern text-white pt-7 pb-9 px-4">
+      <div class="max-w-6xl mx-auto relative z-10">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-amber-300 text-xs font-bold mb-2.5 backdrop-blur-sm">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+              <span id="hero-area-badge">دليل معتمد لسكان المنطقة</span>
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold leading-snug">محتاج فني شاطر وقريب منك؟</h2>
+            <p class="text-blue-100 text-sm sm:text-base mt-1">تواصل مباشرة مع أفضل الفنيين في منطقتك وشوف تقييمات جيرانك قبل ما تتصل.</p>
+          </div>
+          <div class="flex items-center gap-3 text-xs sm:text-sm bg-white/10 backdrop-blur-sm rounded-2xl px-4 py-2.5 border border-white/15 self-start md:self-auto">
+            <div class="text-center">
+              <div id="stat-public-techs" class="text-lg font-extrabold text-white">0</div>
+              <div class="text-blue-200 text-xs">فني متاح</div>
+            </div>
+            <div class="w-px h-7 bg-white/20"></div>
+            <div class="text-center">
+              <div id="stat-public-cats" class="text-lg font-extrabold text-amber-300">0</div>
+              <div class="text-blue-200 text-xs">تخصص</div>
+            </div>
+            <div class="w-px h-7 bg-white/20"></div>
+            <div class="text-center">
+              <div id="stat-public-reviews" class="text-lg font-extrabold text-emerald-300">0</div>
+              <div class="text-blue-200 text-xs">تقييم</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search & Sort Bar -->
+        <div class="bg-white rounded-2xl p-2 shadow-xl shadow-slate-900/20 flex flex-col sm:flex-row gap-2">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input
+              id="public-search-input"
+              type="text"
+              placeholder="ابحث بالاسم، التخصص (سباك، كهربائي...)، الشارع أو الرقم..."
+              class="w-full pr-11 pl-9 py-2.5 rounded-xl text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/40 bg-slate-50"
+            />
+            <button id="btn-clear-search" type="button" class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1" aria-label="مسح البحث">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="public-sort-select" class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-slate-100 text-slate-800 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500/40 cursor-pointer">
+              <option value="rating">الأعلى تقييماً</option>
+              <option value="reviews">الأكثر تقييماً</option>
+              <option value="newest">الأحدث إضافة</option>
+              <option value="name">ترتيب أبجدي</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categories Bar -->
+    <section class="max-w-6xl mx-auto px-4 -mt-4 relative z-20">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-3">
+        <div class="flex items-center justify-between mb-2 px-1">
+          <span class="text-xs font-bold text-slate-500">تصفح حسب التخصص</span>
+          <button id="btn-toggle-all-cats" type="button" class="text-xs font-bold text-blue-600 hover:text-blue-700 inline-flex items-center gap-1">
+            <span id="toggle-cats-text">عرض كل الأقسام</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+        <div id="categories-container" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Technicians Grid -->
+    <section class="max-w-6xl mx-auto px-4 py-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2">
+          <h3 id="results-heading" class="text-lg font-extrabold text-slate-900">كل الفنيين المتاحين</h3>
+          <span id="results-count-badge" class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 text-xs font-bold">0</span>
+        </div>
+        <button id="btn-reset-filters" type="button" class="hidden text-xs font-bold text-rose-600 hover:text-rose-700 inline-flex items-center gap-1">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>إعادة ضبط الفلتر</span>
+        </button>
+      </div>
+
+      <div id="technicians-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="public-empty-state" class="hidden text-center py-14 px-4 bg-white rounded-3xl border border-dashed border-slate-300">
+        <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+          <i data-lucide="search-x" class="w-8 h-8"></i>
+        </div>
+        <h4 class="text-base font-bold text-slate-800">لا يوجد فنيون مسجلون حالياً</h4>
+        <p class="text-sm text-slate-500 mt-1">سيتم إضافة فنيين المنطقة قريباً، أو جرب اختيار قسم آخر.</p>
+        <button id="btn-empty-reset" type="button" class="mt-4 px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 transition">عرض كل الفنيين</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== ADMIN DASHBOARD VIEW ==================== -->
+  <main id="admin-view" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+    <!-- Admin Header Banner -->
+    <div class="bg-slate-900 text-white rounded-3xl p-5 sm:p-6 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 mb-1">
+          <span class="inline-flex items-center gap-1.5 text-amber-400 text-xs font-bold">
+            <i data-lucide="crown" class="w-4 h-4"></i>
+            <span>وضع التحكم الكامل للأدمن</span>
+          </span>
+          <span id="firebase-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-white/10 text-slate-200">
+            <span>جاري الاتصال بـ Firebase...</span>
+          </span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-extrabold">لوحة إدارة فنيين المنطقة</h2>
+        <p class="text-slate-300 text-xs sm:text-sm mt-0.5">أنت المتحكم الوحيد: أضف فنيين، اعمل بلوك أو فك البلوك، أضف أقسام جديدة، وأدر التقييمات.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-open-add-tech" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold transition shadow-sm">
+          <i data-lucide="user-plus" class="w-4 h-4"></i>
+          <span>إضافة فني جديد</span>
+        </button>
+        <button id="btn-admin-logout" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-bold transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span>خروج</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Admin Stats Row -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-bold mb-1">
+          <span>فنيين نشطين</span>
+          <i data-lucide="user-check" class="w-4 h-4 text-emerald-500"></i>
+        </div>
+        <div id="admin-stat-active" class="text-2xl font-extrabold text-slate-900">0</div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-bold mb-1">
+          <span>محظورين (بلوك)</span>
+          <i data-lucide="ban" class="w-4 h-4 text-rose-500"></i>
+        </div>
+        <div id="admin-stat-blocked" class="text-2xl font-extrabold text-rose-600">0</div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-bold mb-1">
+          <span>إجمالي الأقسام</span>
+          <i data-lucide="layers" class="w-4 h-4 text-blue-500"></i>
+        </div>
+        <div id="admin-stat-cats" class="text-2xl font-extrabold text-slate-900">0</div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-bold mb-1">
+          <span>تقييمات العملاء</span>
+          <i data-lucide="message-square-heart" class="w-4 h-4 text-amber-500"></i>
+        </div>
+        <div id="admin-stat-reviews" class="text-2xl font-extrabold text-slate-900">0</div>
+      </div>
+    </div>
+
+    <!-- Admin Tabs -->
+    <div class="flex gap-2 overflow-x-auto no-scrollbar mb-5 pb-1">
+      <button type="button" data-admin-tab="techs" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold inline-flex items-center gap-2 shrink-0 bg-blue-600 text-white shadow-sm">
+        <i data-lucide="users" class="w-4 h-4"></i>
+        <span>إدارة الفنيين والبلوك</span>
+      </button>
+      <button type="button" data-admin-tab="categories" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold inline-flex items-center gap-2 shrink-0 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
+        <i data-lucide="folder-plus" class="w-4 h-4"></i>
+        <span>إدارة الأقسام</span>
+      </button>
+      <button type="button" data-admin-tab="reviews" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold inline-flex items-center gap-2 shrink-0 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
+        <i data-lucide="star" class="w-4 h-4"></i>
+        <span>إدارة التعليقات</span>
+      </button>
+      <button type="button" data-admin-tab="settings" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold inline-flex items-center gap-2 shrink-0 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
+        <i data-lucide="code-2" class="w-4 h-4"></i>
+        <span>إعدادات المبرمج والنسخ الاحتياطي</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: Manage Technicians -->
+    <section id="admin-panel-techs" class="space-y-4">
+      <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2"></i>
+          <input id="admin-tech-search" type="text" placeholder="ابحث في قائمة الفنيين بالاسم أو الرقم..." class="w-full pr-9 pl-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-tech-filter="all" class="admin-status-filter px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white">الكل</button>
+          <button type="button" data-tech-filter="active" class="admin-status-filter px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">نشط</button>
+          <button type="button" data-tech-filter="blocked" class="admin-status-filter px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">محظور</button>
+        </div>
+      </div>
+
+      <div id="admin-techs-list" class="space-y-3">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- TAB 2: Manage Categories -->
+    <section id="admin-panel-categories" class="hidden space-y-5">
+      <form id="form-add-category" class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+        <h3 class="text-base font-extrabold text-slate-900 mb-3 flex items-center gap-2">
+          <i data-lucide="plus-circle" class="w-5 h-5 text-blue-600"></i>
+          <span>إضافة قسم فنيين جديد</span>
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">اسم القسم</label>
+            <input id="new-cat-name" type="text" required placeholder="مثال: فني طاقة شمسية" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">أيقونة / إيموجي</label>
+            <input id="new-cat-icon" type="text" value="🛠️" maxlength="4" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-center focus:outline-none focus:ring-2 focus:ring-blue-500/40" />
+          </div>
+          <div class="flex items-end">
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition shadow-sm">إضافة القسم</button>
+          </div>
+        </div>
+        <div class="mt-3 flex flex-wrap gap-1.5 items-center">
+          <span class="text-xs text-slate-400 ml-1">اختيار سريع:</span>
+          <button type="button" class="emoji-pick px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm">☀️</button>
+          <button type="button" class="emoji-pick px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm">🛡️</button>
+          <button type="button" class="emoji-pick px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm">🚿</button>
+          <button type="button" class="emoji-pick px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm">🧹</button>
+          <button type="button" class="emoji-pick px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm">🚚</button>
+          <button type="button" class="emoji-pick px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm">🌿</button>
+          <button type="button" class="emoji-pick px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm">💻</button>
+          <button type="button" class="emoji-pick px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm">📱</button>
+          <button type="button" class="emoji-pick px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm">🏗️</button>
+        </div>
+      </form>
+
+      <div id="admin-categories-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- TAB 3: Moderate Reviews -->
+    <section id="admin-panel-reviews" class="hidden space-y-3">
+      <div id="admin-reviews-list" class="space-y-3">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- TAB 4: Developer & Settings -->
+    <section id="admin-panel-settings" class="hidden space-y-5">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <form id="form-app-settings" class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+          <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+            <i data-lucide="settings" class="w-5 h-5 text-blue-600"></i>
+            <span>تخصيص التطبيق والمنطقة</span>
+          </h3>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">اسم التطبيق</label>
+            <input id="setting-app-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">اسم المنطقة / الوصف</label>
+            <input id="setting-area-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">كلمة مرور الأدمن (PIN)</label>
+            <input id="setting-admin-pin" type="text" required minlength="4" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/40" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition">حفظ الإعدادات</button>
+        </form>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+          <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+            <i data-lucide="database" class="w-5 h-5 text-emerald-600"></i>
+            <span>نسخ احتياطي وأدوات المبرمج</span>
+          </h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            كـ مبرمج، تقدر تضيف أقسام جديدة من تبويب <strong>إدارة الأقسام</strong> أو مباشرة داخل مصفوفة <code class="bg-slate-100 px-1.5 py-0.5 rounded text-blue-700 font-mono">DEFAULT_CATEGORIES</code> في الكود. كمان تقدر تصدّر قاعدة البيانات كـ JSON وتربطها لاحقاً بـ Firebase Firestore بسهولة.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-export-json" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>تصدير البيانات JSON</span>
+            </button>
+            <label class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition cursor-pointer">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              <span>استيراد JSON</span>
+              <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+          <button id="btn-reset-demo" type="button" class="w-full py-2.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold transition">
+            استعادة البيانات التجريبية الافتراضية
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="mt-auto border-t border-slate-200 bg-white py-4 px-4">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span id="footer-brand-text">ساعدني — دليل خدمات محلي موثوق</span>
+      <span>جميع الحقوق محفوظة</span>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL: ADMIN PIN LOGIN ==================== -->
+  <div id="modal-pin" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-3xl max-w-xs w-full p-5 shadow-2xl modal-panel relative">
+      <button type="button" data-close-modal="modal-pin" class="absolute left-3 top-3 p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="إغلاق">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+      <form id="form-pin-login" class="space-y-3 pt-5">
+        <input
+          id="input-pin-code"
+          type="password"
+          inputmode="numeric"
+          placeholder="كلمة المرور"
+          class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-center text-lg font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+          required
+        />
+        <p id="pin-error-msg" class="hidden text-xs font-bold text-rose-600 text-center">كلمة المرور غير صحيحة</p>
+        <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition">دخول</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD / EDIT TECHNICIAN ==================== -->
+  <div id="modal-tech-form" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 modal-backdrop overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl modal-panel my-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="tech-form-title" class="text-lg font-extrabold text-slate-900">إضافة فني جديد</h3>
+        <button type="button" data-close-modal="modal-tech-form" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-technician" class="space-y-3.5">
+        <input id="tech-id-input" type="hidden" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">اسم الفني *</label>
+            <input id="tech-name-input" type="text" required placeholder="مثال: أسطى محمود حسن" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">التخصص / القسم *</label>
+            <select id="tech-category-input" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/40">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">رقم الموبايل *</label>
+            <input id="tech-phone-input" type="tel" required placeholder="010xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono text-left focus:outline-none focus:ring-2 focus:ring-blue-500/40" dir="ltr" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">مواعيد العمل</label>
+            <input id="tech-hours-input" type="text" placeholder="مثال: 9 ص - 10 م أو 24 ساعة" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">العنوان / اللوكيشن في المنطقة *</label>
+          <input id="tech-location-input" type="text" required placeholder="مثال: بجوار مسجد الفتح - شارع السوق" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">رابط لوكيشن خرائط جوجل (اختياري)</label>
+          <input id="tech-mapurl-input" type="url" placeholder="https://maps.google.com/..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-left focus:outline-none focus:ring-2 focus:ring-blue-500/40" dir="ltr" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">نبذة / خدمات إضافية (اختياري)</label>
+          <textarea id="tech-notes-input" rows="2" placeholder="مثال: تأسيس وتشطيب كهرباء، إصلاح أعطال طارئة، أسعار مناسبة..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 resize-none"></textarea>
+        </div>
+
+        <div class="flex items-center gap-2 pt-2">
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition shadow-sm">حفظ بيانات الفني</button>
+          <button type="button" data-close-modal="modal-tech-form" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: RATINGS & REVIEWS ==================== -->
+  <div id="modal-reviews" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl modal-panel overflow-hidden">
+      <div class="p-5 border-b border-slate-200 flex items-center justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <h3 id="reviews-modal-tech-name" class="text-lg font-extrabold text-slate-900 truncate">تقييمات الفني</h3>
+          <p id="reviews-modal-tech-cat" class="text-xs text-slate-500">التخصص</p>
+        </div>
+        <button type="button" data-close-modal="modal-reviews" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 flex-1">
+        <!-- Rating Summary -->
+        <div class="bg-amber-50/70 border border-amber-200/70 rounded-2xl p-4 flex items-center gap-4">
+          <div class="text-center shrink-0 pl-4 border-l border-amber-200/70">
+            <div id="reviews-avg-score" class="text-3xl font-extrabold text-slate-900">0.0</div>
+            <div id="reviews-avg-stars" class="flex items-center justify-center gap-0.5 text-amber-400 my-1"></div>
+            <div id="reviews-total-count" class="text-xs font-bold text-slate-500">0 تقييم</div>
+          </div>
+          <div id="reviews-bars" class="flex-1 space-y-1">
+            <!-- Star breakdown bars -->
+          </div>
+        </div>
+
+        <!-- Add Review Form -->
+        <form id="form-add-review" class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-3">
+          <input id="review-tech-id" type="hidden" />
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-extrabold text-slate-800">أضف تقييمك وتعليقك</span>
+            <div id="star-picker" class="flex items-center gap-1" dir="ltr">
+              <button type="button" data-star="1" class="star-btn text-2xl text-amber-400 leading-none" aria-label="1 نجمة">★</button>
+              <button type="button" data-star="2" class="star-btn text-2xl text-amber-400 leading-none" aria-label="2 نجوم">★</button>
+              <button type="button" data-star="3" class="star-btn text-2xl text-amber-400 leading-none" aria-label="3 نجوم">★</button>
+              <button type="button" data-star="4" class="star-btn text-2xl text-amber-400 leading-none" aria-label="4 نجوم">★</button>
+              <button type="button" data-star="5" class="star-btn text-2xl text-amber-400 leading-none" aria-label="5 نجوم">★</button>
+            </div>
+          </div>
+          <input id="review-author-input" type="text" placeholder="اسمك (اختياري - مثال: أحمد محمود)" class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40" />
+          <textarea id="review-comment-input" rows="2" required placeholder="اكتب رأيك في الشغل، المواعيد، والأسعار عشان تفيد جيرانك..." class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 resize-none"></textarea>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition shadow-sm">نشر التقييم</button>
+        </form>
+
+        <!-- Comments List -->
+        <div>
+          <h4 class="text-xs font-bold text-slate-500 mb-2.5">آراء العملاء</h4>
+          <div id="reviews-comments-list" class="space-y-2.5">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRM ACTION ==================== -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl modal-panel text-center">
+      <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <h3 id="confirm-title" class="text-base font-extrabold text-slate-900">تأكيد الإجراء</h3>
+      <p id="confirm-message" class="text-sm text-slate-500 mt-1.5 mb-5">هل أنت متأكد؟</p>
+      <div class="flex gap-2">
+        <button id="btn-confirm-yes" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition">تأكيد</button>
+        <button type="button" data-close-modal="modal-confirm" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:right-auto sm:w-80 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    /**
+     * =========================================================================
+     * DEVELOPER CONFIGURATION (إعدادات المبرمج)
+     * -------------------------------------------------------------------------
+     * تقدر تضيف أي قسم جديد هنا في DEFAULT_CATEGORIES أو مباشرة من لوحة الأدمن.
+     * البيانات محفوظة في localStorage وتقدر تستبدل دوال saveState/loadState
+     * بربط Firebase Firestore لاحقاً بكل سهولة.
+     * =========================================================================
+     */
+    const STORAGE_KEY = 'saedny_app_v2';
+
+    const DEFAULT_SETTINGS = {
+      appName: 'ساعدني',
+      areaName: 'دليل الصيانة والخدمات القريبة منك',
+      adminPin: '1234',
+    };
+
+    const DEFAULT_CATEGORIES = [
+      { id: 'electrician', name: 'كهربائي', icon: '⚡' },
+      { id: 'plumber', name: 'سباك', icon: '🔧' },
+      { id: 'carpenter', name: 'نجار', icon: '🪚' },
+      { id: 'ac', name: 'تكييف وتبريد', icon: '❄️' },
+      { id: 'appliances', name: 'أجهزة منزلية', icon: '🧺' },
+      { id: 'painter', name: 'نقاش ودهانات', icon: '🎨' },
+      { id: 'aluminum', name: 'ألوميتال وزجاج', icon: '🪟' },
+      { id: 'satellite', name: 'دش وريسيفرات', icon: '📡' },
+      { id: 'locksmith', name: 'أقفال ومفاتيح', icon: '🔑' },
+      { id: 'tiles', name: 'سيراميك ومحارة', icon: '🧱' },
+      { id: 'welder', name: 'حداد ولحام', icon: '🔥' },
+      { id: 'network', name: 'نت وكاميرات', icon: '📷' },
+      { id: 'elevator', name: 'فني أسانسير', icon: '🛗' },
+      { id: 'filters', name: 'فلاتر وسخانات', icon: '💧' },
+      { id: 'mechanic', name: 'ميكانيكي سيارات', icon: '🚗' },
+      { id: 'upholstery', name: 'ستائر وتنجيد', icon: '🛋️' },
+    ];
+
+    const DEFAULT_TECHNICIANS = [];
+
+    // ==================== FIREBASE REALTIME DATABASE ====================
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDV-1X36R76hrFjNJPptbaHs1q5X_kEzVs",
+      authDomain: "saadni.firebaseapp.com",
+      databaseURL: "https://saadni-default-rtdb.firebaseio.com",
+      projectId: "saadni",
+      storageBucket: "saadni.firebasestorage.app",
+      messagingSenderId: "906637525597",
+      appId: "1:906637525597:web:c8a74e42ec93b8cc2883b4",
+      measurementId: "G-RLEC3JCQ66"
+    };
+
+    let firebaseDbRef = null;
+    let firebaseStatus = 'connecting'; // 'connecting' | 'connected' | 'offline'
+
+    function toArray(val) {
+      if (!val) return [];
+      if (Array.isArray(val)) return val.filter(Boolean);
+      if (typeof val === 'object') return Object.values(val).filter(Boolean);
+      return [];
+    }
+
+    function normalizeState(raw) {
+      const mergedSettings = { ...DEFAULT_SETTINGS, ...((raw && raw.settings) || {}) };
+      if (mergedSettings.appName === 'فنيين منطقتي') {
+        mergedSettings.appName = 'ساعدني';
+      }
+      const cats = toArray(raw && raw.categories);
+      const techs = toArray(raw && raw.technicians).map(t => ({
+        ...t,
+        blocked: Boolean(t.blocked),
+        reviews: toArray(t.reviews),
+      }));
+      return {
+        settings: mergedSettings,
+        categories: cats.length > 0 ? cats : JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+        technicians: techs,
+      };
+    }
+
+    function updateFirebaseBadge() {
+      const badge = document.getElementById('firebase-status-badge');
+      if (!badge) return;
+      if (firebaseStatus === 'connected') {
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300';
+        badge.textContent = '● متصل بـ Firebase لايف';
+      } else if (firebaseStatus === 'offline') {
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-200';
+        badge.textContent = '● وضع محلي (بدون اتصال بالسيرفر)';
+      } else {
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/10 text-slate-200';
+        badge.textContent = 'جاري الاتصال بـ Firebase...';
+      }
+    }
+
+    function initFirebaseSync() {
+      try {
+        if (!window.firebase || !firebase.initializeApp) {
+          firebaseStatus = 'offline';
+          updateFirebaseBadge();
+          return;
+        }
+        if (!firebase.apps.length) {
+          firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        firebaseDbRef = firebase.database().ref('/');
+
+        firebaseDbRef.on('value', (snapshot) => {
+          firebaseStatus = 'connected';
+          updateFirebaseBadge();
+          if (snapshot.exists()) {
+            state = normalizeState(snapshot.val());
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+            renderAll();
+          } else {
+            // Seed empty database automatically with settings & 16 categories
+            firebaseDbRef.set(state).catch(() => {});
+          }
+        }, () => {
+          firebaseStatus = 'offline';
+          updateFirebaseBadge();
+        });
+      } catch (e) {
+        firebaseStatus = 'offline';
+        updateFirebaseBadge();
+      }
+    }
+
+    // ==================== STATE MANAGEMENT ====================
+    let state = loadState();
+    let ui = {
+      view: 'public', // 'public' | 'admin'
+      isAdminAuthenticated: false,
+      selectedCategory: 'all',
+      searchQuery: '',
+      sortBy: 'rating',
+      showAllCategories: false,
+      adminTab: 'techs',
+      adminTechFilter: 'all',
+      adminTechSearch: '',
+      selectedReviewStars: 5,
+      pendingConfirmAction: null,
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed) return normalizeState(parsed);
+        }
+      } catch (e) {
+        // Fallback to in-memory default state
+      }
+      return {
+        settings: { ...DEFAULT_SETTINGS },
+        categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+        technicians: JSON.parse(JSON.stringify(DEFAULT_TECHNICIANS)),
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage quota / sandbox restrictions
+      }
+      if (firebaseDbRef) {
+        firebaseDbRef.set(state).catch(() => {
+          showToast('تعذر الحفظ على Firebase، تأكد من اتصال الإنترنت وصلاحيات القاعدة', 'error');
+        });
+      }
+    }
+
+    // ==================== HELPERS ====================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getCategory(catId) {
+      return state.categories.find(c => c.id === catId) || { id: 'other', name: 'فني عام', icon: '🛠️' };
+    }
+
+    function getTechRatingStats(tech) {
+      const reviews = Array.isArray(tech.reviews) ? tech.reviews : [];
+      const count = reviews.length;
+      if (count === 0) return { avg: 0, count: 0 };
+      const sum = reviews.reduce((acc, r) => acc + Number(r.rating || 0), 0);
+      return { avg: sum / count, count };
+    }
+
+    function formatWhatsAppUrl(phone, techName) {
+      let digits = String(phone || '').replace(/\D/g, '');
+      if (digits.startsWith('01')) digits = '2' + digits;
+      else if (digits.startsWith('00')) digits = digits.slice(2);
+      const msg = encodeURIComponent(`السلام عليكم ${techName}، وصلت لرقمك من تطبيق ${state.settings.appName} ومحتاج خدمة صيانة.`);
+      return `https://wa.me/${digits}?text=${msg}`;
+    }
+
+    function formatMapUrl(tech) {
+      if (tech.mapUrl && tech.mapUrl.trim().startsWith('http')) {
+        return tech.mapUrl.trim();
+      }
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(tech.location || '')}`;
+    }
+
+    function renderStarsHtml(avg, sizeClass = 'text-sm') {
+      const rounded = Math.round(avg);
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        html += `<span class="${sizeClass} ${i <= rounded ? 'text-amber-400' : 'text-slate-300'}">★</span>`;
+      }
+      return html;
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-slate-900 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-400',
+        info: 'bg-blue-600 text-white border-blue-400',
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg border-r-4 text-sm font-bold flex items-center justify-between gap-2 modal-panel ${colors[type] || colors.success}`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast('تم نسخ الرقم بنجاح 📋'),
+          () => fallbackCopy(text)
+        );
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('تم نسخ الرقم بنجاح 📋');
+      } catch (e) {
+        showToast('تعذر النسخ، يمكنك نسخ الرقم يدوياً', 'error');
+      }
+      ta.remove();
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function askConfirm(title, message, onYes) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      ui.pendingConfirmAction = onYes;
+      openModal('modal-confirm');
+    }
+
+    // ==================== MAIN RENDER ====================
+    function renderAll() {
+      // Brand & header
+      document.title = `${state.settings.appName} — ${state.settings.areaName}`;
+      document.getElementById('nav-app-name').textContent = state.settings.appName;
+      document.getElementById('nav-area-subtitle').textContent = state.settings.areaName;
+      document.getElementById('hero-area-badge').textContent = state.settings.areaName;
+      document.getElementById('footer-brand-text').textContent = `${state.settings.appName} — ${state.settings.areaName}`;
+
+      const publicView = document.getElementById('public-view');
+      const adminView = document.getElementById('admin-view');
+      const btnSwitchPublic = document.getElementById('btn-switch-public');
+
+      if (ui.view === 'admin' && ui.isAdminAuthenticated) {
+        publicView.classList.add('hidden');
+        adminView.classList.remove('hidden');
+        btnSwitchPublic.classList.remove('hidden');
+        btnSwitchPublic.classList.add('inline-flex');
+        renderAdminView();
+      } else {
+        adminView.classList.add('hidden');
+        publicView.classList.remove('hidden');
+        btnSwitchPublic.classList.add('hidden');
+        btnSwitchPublic.classList.remove('inline-flex');
+        renderPublicView();
+      }
+
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    }
+
+    // ==================== PUBLIC VIEW RENDERING ====================
+    function renderPublicView() {
+      const activeTechs = state.technicians.filter(t => !t.blocked);
+      const totalReviews = activeTechs.reduce((sum, t) => sum + (t.reviews ? t.reviews.length : 0), 0);
+
+      document.getElementById('stat-public-techs').textContent = activeTechs.length;
+      document.getElementById('stat-public-cats').textContent = state.categories.length;
+      document.getElementById('stat-public-reviews').textContent = totalReviews;
+
+      renderCategoriesBar(activeTechs);
+      renderTechniciansGrid(activeTechs);
+    }
+
+    function renderCategoriesBar(activeTechs) {
+      const container = document.getElementById('categories-container');
+      const toggleText = document.getElementById('toggle-cats-text');
+
+      if (ui.showAllCategories) {
+        container.className = 'flex flex-wrap gap-2 pb-1';
+        toggleText.textContent = 'طي الأقسام';
+      } else {
+        container.className = 'flex gap-2 overflow-x-auto no-scrollbar pb-1';
+        toggleText.textContent = `عرض كل الأقسام (${state.categories.length})`;
+      }
+
+      const counts = {};
+      activeTechs.forEach(t => {
+        counts[t.categoryId] = (counts[t.categoryId] || 0) + 1;
+      });
+
+      const allSelected = ui.selectedCategory === 'all';
+      let html = `
+        <button type="button" data-cat-select="all" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${
+          allSelected ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+        }">
+          <span>🏠</span>
+          <span>الكل</span>
+          <span class="px-1.5 py-0.5 rounded-md text-[11px] ${allSelected ? 'bg-white/20 text-white' : 'bg-white text-slate-600'}">${activeTechs.length}</span>
+        </button>
+      `;
+
+      state.categories.forEach(cat => {
+        const isSel = ui.selectedCategory === cat.id;
+        const cnt = counts[cat.id] || 0;
+        html += `
+          <button type="button" data-cat-select="${escapeHtml(cat.id)}" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${
+            isSel ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+          }">
+            <span>${escapeHtml(cat.icon)}</span>
+            <span>${escapeHtml(cat.name)}</span>
+            <span class="px-1.5 py-0.5 rounded-md text-[11px] ${isSel ? 'bg-white/20 text-white' : 'bg-white text-slate-500'}">${cnt}</span>
+          </button>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function renderTechniciansGrid(activeTechs) {
+      const q = ui.searchQuery.trim().toLowerCase();
+      let filtered = activeTechs.filter(t => {
+        if (ui.selectedCategory !== 'all' && t.categoryId !== ui.selectedCategory) return false;
+        if (q) {
+          const cat = getCategory(t.categoryId);
+          const haystack = `${t.name} ${cat.name} ${t.phone} ${t.location} ${t.notes || ''}`.toLowerCase();
+          return haystack.includes(q);
+        }
+        return true;
+      });
+
+      // Sorting
+      filtered.sort((a, b) => {
+        const ra = getTechRatingStats(a);
+        const rb = getTechRatingStats(b);
+        if (ui.sortBy === 'rating') return (rb.avg - ra.avg) || (rb.count - ra.count);
+        if (ui.sortBy === 'reviews') return (rb.count - ra.count) || (rb.avg - ra.avg);
+        if (ui.sortBy === 'newest') return (b.createdAt || 0) - (a.createdAt || 0);
+        if (ui.sortBy === 'name') return a.name.localeCompare(b.name, 'ar');
+        return 0;
+      });
+
+      const heading = document.getElementById('results-heading');
+      if (ui.selectedCategory === 'all') {
+        heading.textContent = q ? `نتائج البحث عن "${ui.searchQuery.trim()}"` : 'كل الفنيين المتاحين';
+      } else {
+        const cat = getCategory(ui.selectedCategory);
+        heading.textContent = `${cat.icon} قسم ${cat.name}`;
+      }
+      document.getElementById('results-count-badge').textContent = filtered.length;
+
+      const resetBtn = document.getElementById('btn-reset-filters');
+      if (ui.selectedCategory !== 'all' || q) resetBtn.classList.remove('hidden');
+      else resetBtn.classList.add('hidden');
+
+      const grid = document.getElementById('technicians-grid');
+      const emptyEl = document.getElementById('public-empty-state');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      grid.innerHTML = filtered.map(tech => {
+        const cat = getCategory(tech.categoryId);
+        const rating = getTechRatingStats(tech);
+        const ratingText = rating.count > 0 ? rating.avg.toFixed(1) : 'جديد';
+        const latestComment = tech.reviews && tech.reviews.length > 0 ? tech.reviews[0] : null;
+
+        return `
+          <article class="bg-white rounded-3xl border border-slate-200/80 p-5 flex flex-col justify-between card-hover shadow-sm">
+            <div>
+              <!-- Header -->
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-2xl shrink-0">
+                    ${escapeHtml(cat.icon)}
+                  </div>
+                  <div class="min-w-0">
+                    <h4 class="text-base font-extrabold text-slate-900 truncate">${escapeHtml(tech.name)}</h4>
+                    <span class="inline-flex items-center gap-1 text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-lg mt-0.5">
+                      ${escapeHtml(cat.name)}
+                    </span>
+                  </div>
+                </div>
+                <button type="button" data-open-reviews="${escapeHtml(tech.id)}" class="shrink-0 flex flex-col items-end bg-amber-50 hover:bg-amber-100 border border-amber-200/70 rounded-xl px-2.5 py-1.5 transition" title="عرض وإضافة تقييم">
+                  <div class="flex items-center gap-1 text-sm font-extrabold text-slate-900">
+                    <span class="text-amber-500">★</span>
+                    <span>${ratingText}</span>
+                  </div>
+                  <span class="text-[11px] font-bold text-slate-500">${rating.count} تقييم</span>
+                </button>
+              </div>
+
+              <!-- Info Rows -->
+              <div class="space-y-2 text-xs sm:text-sm text-slate-600 mb-3">
+                <div class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-3 py-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <i data-lucide="phone" class="w-4 h-4 text-blue-600 shrink-0"></i>
+                    <span class="font-mono font-bold text-slate-800 tracking-wide" dir="ltr">${escapeHtml(tech.phone)}</span>
+                  </div>
+                  <button type="button" data-copy-phone="${escapeHtml(tech.phone)}" class="text-xs font-bold text-blue-600 hover:text-blue-800 inline-flex items-center gap-1 shrink-0 px-2 py-1 rounded-lg hover:bg-blue-50 transition">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    <span>نسخ</span>
+                  </button>
+                </div>
+
+                <div class="flex items-start justify-between gap-2 px-1">
+                  <div class="flex items-start gap-2 min-w-0">
+                    <i data-lucide="map-pin" class="w-4 h-4 text-rose-500 shrink-0 mt-0.5"></i>
+                    <span class="text-xs text-slate-600 leading-relaxed">${escapeHtml(tech.location)}</span>
+                  </div>
+                  <a href="${escapeHtml(formatMapUrl(tech))}" target="_blank" rel="noopener noreferrer" class="shrink-0 text-[11px] font-bold text-blue-600 hover:underline inline-flex items-center gap-0.5 mt-0.5">
+                    <span>الخريطة</span>
+                    <i data-lucide="external-link" class="w-3 h-3"></i>
+                  </a>
+                </div>
+
+                ${tech.hours ? `
+                <div class="flex items-center gap-2 px-1 text-xs text-slate-500">
+                  <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                  <span>${escapeHtml(tech.hours)}</span>
+                </div>` : ''}
+
+                ${tech.notes ? `
+                <p class="text-xs text-slate-500 leading-relaxed px-1 pt-0.5 line-clamp-2">${escapeHtml(tech.notes)}</p>` : ''}
+              </div>
+
+              ${latestComment ? `
+              <div class="bg-slate-50/80 border border-slate-100 rounded-xl p-2.5 mb-4">
+                <div class="flex items-center justify-between text-[11px] text-slate-500 mb-0.5">
+                  <span class="font-bold text-slate-700">${escapeHtml(latestComment.author)}</span>
+                  <span class="text-amber-500">${'★'.repeat(latestComment.rating)}</span>
+                </div>
+                <p class="text-xs text-slate-600 line-clamp-1">"${escapeHtml(latestComment.comment)}"</p>
+              </div>` : '<div class="mb-3"></div>'}
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100">
+              <a href="tel:${escapeHtml(tech.phone)}" class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-sm">
+                <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
+                <span>اتصال</span>
+              </a>
+              <a href="${escapeHtml(formatWhatsAppUrl(tech.phone, tech.name))}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                <span>واتساب</span>
+              </a>
+              <button type="button" data-open-reviews="${escapeHtml(tech.id)}" class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition">
+                <i data-lucide="star" class="w-3.5 h-3.5 text-amber-500"></i>
+                <span>قيّم</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ==================== ADMIN VIEW RENDERING ====================
+    function renderAdminView() {
+      updateFirebaseBadge();
+      const activeCount = state.technicians.filter(t => !t.blocked).length;
+      const blockedCount = state.technicians.filter(t => t.blocked).length;
+      const totalReviews = state.technicians.reduce((sum, t) => sum + (t.reviews ? t.reviews.length : 0), 0);
+
+      document.getElementById('admin-stat-active').textContent = activeCount;
+      document.getElementById('admin-stat-blocked').textContent = blockedCount;
+      document.getElementById('admin-stat-cats').textContent = state.categories.length;
+      document.getElementById('admin-stat-reviews').textContent = totalReviews;
+
+      // Tab buttons highlight
+      document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+        const active = btn.dataset.adminTab === ui.adminTab;
+        btn.className = active
+          ? 'admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold inline-flex items-center gap-2 shrink-0 bg-blue-600 text-white shadow-sm'
+          : 'admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold inline-flex items-center gap-2 shrink-0 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50';
+      });
+
+      ['techs', 'categories', 'reviews', 'settings'].forEach(tab => {
+        document.getElementById(`admin-panel-${tab}`).classList.toggle('hidden', ui.adminTab !== tab);
+      });
+
+      if (ui.adminTab === 'techs') renderAdminTechs();
+      if (ui.adminTab === 'categories') renderAdminCategories();
+      if (ui.adminTab === 'reviews') renderAdminReviews();
+      if (ui.adminTab === 'settings') {
+        document.getElementById('setting-app-name').value = state.settings.appName;
+        document.getElementById('setting-area-name').value = state.settings.areaName;
+        document.getElementById('setting-admin-pin').value = state.settings.adminPin;
+      }
+    }
+
+    function renderAdminTechs() {
+      document.querySelectorAll('.admin-status-filter').forEach(btn => {
+        const active = btn.dataset.techFilter === ui.adminTechFilter;
+        btn.className = active
+          ? 'admin-status-filter px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white'
+          : 'admin-status-filter px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200';
+      });
+
+      const q = ui.adminTechSearch.trim().toLowerCase();
+      const list = state.technicians.filter(t => {
+        if (ui.adminTechFilter === 'active' && t.blocked) return false;
+        if (ui.adminTechFilter === 'blocked' && !t.blocked) return false;
+        if (q) {
+          const cat = getCategory(t.categoryId);
+          return `${t.name} ${t.phone} ${cat.name} ${t.location}`.toLowerCase().includes(q);
+        }
+        return true;
+      });
+
+      const container = document.getElementById('admin-techs-list');
+      if (list.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-slate-200">لا يوجد فنيون في هذا العرض حالياً.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(tech => {
+        const cat = getCategory(tech.categoryId);
+        const rating = getTechRatingStats(tech);
+        return `
+          <div class="bg-white rounded-2xl p-4 border ${tech.blocked ? 'border-rose-200 bg-rose-50/30' : 'border-slate-200/80'} shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-xl ${tech.blocked ? 'bg-rose-100' : 'bg-blue-50'} flex items-center justify-center text-xl shrink-0">
+                ${escapeHtml(cat.icon)}
+              </div>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h4 class="text-sm sm:text-base font-extrabold text-slate-900">${escapeHtml(tech.name)}</h4>
+                  <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700">${escapeHtml(cat.name)}</span>
+                  ${tech.blocked
+                    ? '<span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-rose-100 text-rose-700">محظور (مخفي عن العملاء)</span>'
+                    : '<span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-700">نشط وظاهر</span>'}
+                </div>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 mt-1">
+                  <span class="font-mono font-bold text-slate-700" dir="ltr">${escapeHtml(tech.phone)}</span>
+                  <span>📍 ${escapeHtml(tech.location)}</span>
+                  <span>★ ${rating.count ? rating.avg.toFixed(1) : '—'} (${rating.count} تقييم)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" data-toggle-block="${escapeHtml(tech.id)}" class="px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition ${
+                tech.blocked
+                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                  : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200'
+              }">
+                <i data-lucide="${tech.blocked ? 'check-circle-2' : 'ban'}" class="w-3.5 h-3.5"></i>
+                <span>${tech.blocked ? 'فك البلوك' : 'عمل بلوك'}</span>
+              </button>
+              <button type="button" data-edit-tech="${escapeHtml(tech.id)}" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 inline-flex items-center gap-1.5 transition">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                <span>تعديل</span>
+              </button>
+              <button type="button" data-delete-tech="${escapeHtml(tech.id)}" class="px-3 py-2 rounded-xl text-xs font-bold bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 inline-flex items-center gap-1.5 transition">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>حذف</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAdminCategories() {
+      const container = document.getElementById('admin-categories-grid');
+      container.innerHTML = state.categories.map(cat => {
+        const count = state.technicians.filter(t => t.categoryId === cat.id).length;
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-xl shrink-0">${escapeHtml(cat.icon)}</div>
+              <div class="min-w-0">
+                <div class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(cat.name)}</div>
+                <div class="text-xs text-slate-500">${count} فني مسجل • <span class="font-mono text-[11px] text-slate-400">${escapeHtml(cat.id)}</span></div>
+              </div>
+            </div>
+            <button type="button" data-delete-cat="${escapeHtml(cat.id)}" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="حذف القسم">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAdminReviews() {
+      const allReviews = [];
+      state.technicians.forEach(tech => {
+        (tech.reviews || []).forEach(rev => {
+          allReviews.push({ ...rev, techId: tech.id, techName: tech.name });
+        });
+      });
+      allReviews.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+
+      const container = document.getElementById('admin-reviews-list');
+      if (allReviews.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-slate-200">لا توجد تقييمات أو تعليقات حتى الآن.</div>`;
+        return;
+      }
+
+      container.innerHTML = allReviews.map(r => `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2 text-xs mb-1">
+              <span class="font-extrabold text-slate-900">${escapeHtml(r.author)}</span>
+              <span class="text-slate-400">على الفني</span>
+              <span class="px-2 py-0.5 rounded-lg bg-blue-50 text-blue-700 font-bold">${escapeHtml(r.techName)}</span>
+              <span class="text-amber-500 font-bold">${'★'.repeat(r.rating)}</span>
+              <span class="text-slate-400">${escapeHtml(r.date || '')}</span>
+            </div>
+            <p class="text-sm text-slate-700">${escapeHtml(r.comment)}</p>
+          </div>
+          <button type="button" data-delete-review="${escapeHtml(r.techId)}|${escapeHtml(r.id)}" class="shrink-0 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">حذف</button>
+        </div>
+      `).join('');
+    }
+
+    // ==================== MODALS LOGIC ====================
+    function openTechForm(techId = null) {
+      const select = document.getElementById('tech-category-input');
+      select.innerHTML = state.categories.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.icon)} ${escapeHtml(c.name)}</option>`).join('');
+
+      if (techId) {
+        const tech = state.technicians.find(t => t.id === techId);
+        if (!tech) return;
+        document.getElementById('tech-form-title').textContent = 'تعديل بيانات الفني';
+        document.getElementById('tech-id-input').value = tech.id;
+        document.getElementById('tech-name-input').value = tech.name;
+        select.value = tech.categoryId;
+        document.getElementById('tech-phone-input').value = tech.phone;
+        document.getElementById('tech-hours-input').value = tech.hours || '';
+        document.getElementById('tech-location-input').value = tech.location || '';
+        document.getElementById('tech-mapurl-input').value = tech.mapUrl || '';
+        document.getElementById('tech-notes-input').value = tech.notes || '';
+      } else {
+        document.getElementById('tech-form-title').textContent = 'إضافة فني جديد';
+        document.getElementById('form-technician').reset();
+        document.getElementById('tech-id-input').value = '';
+      }
+      openModal('modal-tech-form');
+    }
+
+    function openReviewsModal(techId) {
+      const tech = state.technicians.find(t => t.id === techId);
+      if (!tech) return;
+      const cat = getCategory(tech.categoryId);
+      const stats = getTechRatingStats(tech);
+
+      document.getElementById('review-tech-id').value = tech.id;
+      document.getElementById('reviews-modal-tech-name').textContent = tech.name;
+      document.getElementById('reviews-modal-tech-cat').textContent = `${cat.icon} ${cat.name} • ${tech.location}`;
+      document.getElementById('reviews-avg-score').textContent = stats.count ? stats.avg.toFixed(1) : '0.0';
+      document.getElementById('reviews-avg-stars').innerHTML = renderStarsHtml(stats.avg, 'text-base');
+      document.getElementById('reviews-total-count').textContent = `${stats.count} تقييم`;
+
+      // Breakdown bars
+      const barsEl = document.getElementById('reviews-bars');
+      const reviews = tech.reviews || [];
+      let barsHtml = '';
+      for (let star = 5; star >= 1; star--) {
+        const cnt = reviews.filter(r => Number(r.rating) === star).length;
+        const pct = stats.count ? Math.round((cnt / stats.count) * 100) : 0;
+        barsHtml += `
+          <div class="flex items-center gap-2 text-xs">
+            <span class="w-4 font-bold text-slate-600 text-center">${star}</span>
+            <div class="flex-1 h-2 bg-amber-200/50 rounded-full overflow-hidden">
+              <div class="h-full bg-amber-400 rounded-full" style="width:${pct}%"></div>
+            </div>
+            <span class="w-6 text-[11px] text-slate-500 text-left">${cnt}</span>
+          </div>
+        `;
+      }
+      barsEl.innerHTML = barsHtml;
+
+      // Comments list
+      const listEl = document.getElementById('reviews-comments-list');
+      if (reviews.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-6 text-xs text-slate-400 bg-slate-50 rounded-2xl">لا توجد تعليقات بعد. كن أول من يقيّم هذا الفني!</div>`;
+      } else {
+        listEl.innerHTML = reviews.map(r => `
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold text-slate-900">${escapeHtml(r.author)}</span>
+                <span class="text-[11px] text-slate-400">${escapeHtml(r.date || '')}</span>
+              </div>
+              <div class="flex items-center gap-0.5 text-xs">${renderStarsHtml(r.rating, 'text-xs')}</div>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${escapeHtml(r.comment)}</p>
+          </div>
+        `).join('');
+      }
+
+      ui.selectedReviewStars = 5;
+      updateStarPickerUi();
+      document.getElementById('review-author-input').value = '';
+      document.getElementById('review-comment-input').value = '';
+      openModal('modal-reviews');
+    }
+
+    function updateStarPickerUi() {
+      document.querySelectorAll('#star-picker .star-btn').forEach(btn => {
+        const val = Number(btn.dataset.star);
+        btn.classList.toggle('text-amber-400', val <= ui.selectedReviewStars);
+        btn.classList.toggle('text-slate-300', val > ui.selectedReviewStars);
+      });
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      initFirebaseSync();
+
+      // Search & Sort (Public)
+      const searchInput = document.getElementById('public-search-input');
+      const clearBtn = document.getElementById('btn-clear-search');
+      searchInput.addEventListener('input', (e) => {
+        ui.searchQuery = e.target.value;
+        clearBtn.classList.toggle('hidden', !ui.searchQuery);
+        renderPublicView();
+        if (window.lucide) lucide.createIcons();
+      });
+      clearBtn.addEventListener('click', () => {
+        ui.searchQuery = '';
+        searchInput.value = '';
+        clearBtn.classList.add('hidden');
+        renderPublicView();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById('public-sort-select').addEventListener('change', (e) => {
+        ui.sortBy = e.target.value;
+        renderPublicView();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById('btn-toggle-all-cats').addEventListener('click', () => {
+        ui.showAllCategories = !ui.showAllCategories;
+        renderPublicView();
+      });
+
+      const resetFilters = () => {
+        ui.selectedCategory = 'all';
+        ui.searchQuery = '';
+        searchInput.value = '';
+        clearBtn.classList.add('hidden');
+        renderPublicView();
+        if (window.lucide) lucide.createIcons();
+      };
+      document.getElementById('btn-reset-filters').addEventListener('click', resetFilters);
+      document.getElementById('btn-empty-reset').addEventListener('click', resetFilters);
+
+      // Category selection delegation
+      document.getElementById('categories-container').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cat-select]');
+        if (!btn) return;
+        ui.selectedCategory = btn.dataset.catSelect;
+        renderPublicView();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      // Public grid delegation (Copy phone, Open reviews)
+      document.getElementById('technicians-grid').addEventListener('click', (e) => {
+        const copyBtn = e.target.closest('[data-copy-phone]');
+        if (copyBtn) {
+          copyText(copyBtn.dataset.copyPhone);
+          return;
+        }
+        const revBtn = e.target.closest('[data-open-reviews]');
+        if (revBtn) {
+          openReviewsModal(revBtn.dataset.openReviews);
+        }
+      });
+
+      // Hidden Admin Entry: 5 taps on the app logo
+      let logoTapCount = 0;
+      let logoTapTimer = null;
+      document.getElementById('app-logo-trigger').addEventListener('click', () => {
+        logoTapCount += 1;
+        if (logoTapTimer) clearTimeout(logoTapTimer);
+        if (logoTapCount >= 5) {
+          logoTapCount = 0;
+          if (ui.isAdminAuthenticated) {
+            ui.view = 'admin';
+            renderAll();
+          } else {
+            document.getElementById('pin-error-msg').classList.add('hidden');
+            document.getElementById('input-pin-code').value = '';
+            openModal('modal-pin');
+            setTimeout(() => document.getElementById('input-pin-code').focus(), 80);
+          }
+          return;
+        }
+        logoTapTimer = setTimeout(() => {
+          logoTapCount = 0;
+        }, 2500);
+      });
+
+      document.getElementById('btn-switch-public').addEventListener('click', () => {
+        ui.view = 'public';
+        renderAll();
+      });
+
+      document.getElementById('btn-admin-logout').addEventListener('click', () => {
+        ui.isAdminAuthenticated = false;
+        ui.view = 'public';
+        showToast('تم تسجيل الخروج من لوحة الأدمن', 'info');
+        renderAll();
+      });
+
+      // PIN Login Form
+      document.getElementById('form-pin-login').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = document.getElementById('input-pin-code').value.trim();
+        if (entered === state.settings.adminPin) {
+          ui.isAdminAuthenticated = true;
+          ui.view = 'admin';
+          closeModal('modal-pin');
+          showToast('أهلاً بك في لوحة تحكم الأدمن 👑');
+          renderAll();
+        } else {
+          document.getElementById('pin-error-msg').classList.remove('hidden');
+        }
+      });
+
+      // Admin Tabs
+      document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ui.adminTab = btn.dataset.adminTab;
+          renderAll();
+        });
+      });
+
+      // Admin Techs Filter & Search
+      document.getElementById('admin-tech-search').addEventListener('input', (e) => {
+        ui.adminTechSearch = e.target.value;
+        renderAdminTechs();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.querySelectorAll('.admin-status-filter').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ui.adminTechFilter = btn.dataset.techFilter;
+          renderAdminTechs();
+          if (window.lucide) lucide.createIcons();
+        });
+      });
+
+      document.getElementById('btn-open-add-tech').addEventListener('click', () => openTechForm());
+
+      // Admin Techs List Delegation (Block/Unblock, Edit, Delete)
+      document.getElementById('admin-techs-list').addEventListener('click', (e) => {
+        const blockBtn = e.target.closest('[data-toggle-block]');
+        if (blockBtn) {
+          const id = blockBtn.dataset.toggleBlock;
+          const tech = state.technicians.find(t => t.id === id);
+          if (!tech) return;
+          tech.blocked = !tech.blocked;
+          saveState();
+          showToast(tech.blocked ? `تم عمل بلوك وإخفاء "${tech.name}" 🚫` : `تم فك البلوك وإظهار "${tech.name}" ✅`, tech.blocked ? 'info' : 'success');
+          renderAll();
+          return;
+        }
+        const editBtn = e.target.closest('[data-edit-tech]');
+        if (editBtn) {
+          openTechForm(editBtn.dataset.editTech);
+          return;
+        }
+        const delBtn = e.target.closest('[data-delete-tech]');
+        if (delBtn) {
+          const id = delBtn.dataset.deleteTech;
+          const tech = state.technicians.find(t => t.id === id);
+          if (!tech) return;
+          askConfirm('حذف الفني نهائياً', `هل أنت متأكد من حذف "${tech.name}" وكل تقييماته نهائياً؟`, () => {
+            state.technicians = state.technicians.filter(t => t.id !== id);
+            saveState();
+            showToast('تم حذف الفني بنجاح');
+            renderAll();
+          });
+        }
+      });
+
+      // Save Add/Edit Technician Form
+      document.getElementById('form-technician').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('tech-id-input').value;
+        const payload = {
+          name: document.getElementById('tech-name-input').value.trim(),
+          categoryId: document.getElementById('tech-category-input').value,
+          phone: document.getElementById('tech-phone-input').value.trim(),
+          hours: document.getElementById('tech-hours-input').value.trim(),
+          location: document.getElementById('tech-location-input').value.trim(),
+          mapUrl: document.getElementById('tech-mapurl-input').value.trim(),
+          notes: document.getElementById('tech-notes-input').value.trim(),
+        };
+
+        if (!payload.name || !payload.phone || !payload.location) return;
+
+        if (id) {
+          const tech = state.technicians.find(t => t.id === id);
+          if (tech) Object.assign(tech, payload);
+          showToast('تم تحديث بيانات الفني ✅');
+        } else {
+          state.technicians.unshift({
+            id: 'tech_' + Date.now(),
+            ...payload,
+            blocked: false,
+            createdAt: Date.now(),
+            reviews: [],
+          });
+          showToast('تم إضافة الفني الجديد للقائمة 🎉');
+        }
+
+        saveState();
+        closeModal('modal-tech-form');
+        renderAll();
+      });
+
+      // Add Category Form & Emoji Picker
+      document.querySelectorAll('.emoji-pick').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('new-cat-icon').value = btn.textContent.trim();
+        });
+      });
+
+      document.getElementById('form-add-category').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('new-cat-name').value.trim();
+        const icon = document.getElementById('new-cat-icon').value.trim() || '🛠️';
+        if (!name) return;
+
+        const id = 'cat_' + Date.now().toString(36);
+        state.categories.push({ id, name, icon });
+        saveState();
+        document.getElementById('new-cat-name').value = '';
+        showToast(`تم إضافة قسم "${name}" بنجاح ✨`);
+        renderAll();
+      });
+
+      // Delete Category
+      document.getElementById('admin-categories-grid').addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-delete-cat]');
+        if (!delBtn) return;
+        const catId = delBtn.dataset.deleteCat;
+        const cat = getCategory(catId);
+        const linkedCount = state.technicians.filter(t => t.categoryId === catId).length;
+        if (linkedCount > 0) {
+          showToast(`لا يمكن حذف "${cat.name}" لوجود ${linkedCount} فني مسجل فيه. انقلهم لقسم آخر أولاً.`, 'error');
+          return;
+        }
+        askConfirm('حذف القسم', `هل تريد حذف قسم "${cat.name}"؟`, () => {
+          state.categories = state.categories.filter(c => c.id !== catId);
+          if (ui.selectedCategory === catId) ui.selectedCategory = 'all';
+          saveState();
+          showToast('تم حذف القسم');
+          renderAll();
+        });
+      });
+
+      // Delete Review (Admin)
+      document.getElementById('admin-reviews-list').addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-delete-review]');
+        if (!delBtn) return;
+        const [techId, revId] = delBtn.dataset.deleteReview.split('|');
+        const tech = state.technicians.find(t => t.id === techId);
+        if (!tech) return;
+        askConfirm('حذف التعليق', 'هل تريد حذف هذا التعليق نهائياً؟', () => {
+          tech.reviews = (tech.reviews || []).filter(r => r.id !== revId);
+          saveState();
+          showToast('تم حذف التعليق');
+          renderAll();
+        });
+      });
+
+      // Star Picker & Submit Review (Public)
+      document.getElementById('star-picker').addEventListener('click', (e) => {
+        const btn = e.target.closest('.star-btn');
+        if (!btn) return;
+        ui.selectedReviewStars = Number(btn.dataset.star);
+        updateStarPickerUi();
+      });
+
+      document.getElementById('form-add-review').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const techId = document.getElementById('review-tech-id').value;
+        const tech = state.technicians.find(t => t.id === techId);
+        if (!tech) return;
+
+        const author = document.getElementById('review-author-input').value.trim() || 'عميل من المنطقة';
+        const comment = document.getElementById('review-comment-input').value.trim();
+        if (!comment) return;
+
+        const today = new Date().toISOString().slice(0, 10);
+        if (!Array.isArray(tech.reviews)) tech.reviews = [];
+        tech.reviews.unshift({
+          id: 'rev_' + Date.now(),
+          author,
+          rating: ui.selectedReviewStars,
+          comment,
+          date: today,
+        });
+
+        saveState();
+        showToast('شكراً لتقييمك! تم نشر التعليق ⭐');
+        openReviewsModal(techId);
+        renderPublicView();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      // Settings Form
+      document.getElementById('form-app-settings').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const appName = document.getElementById('setting-app-name').value.trim();
+        const areaName = document.getElementById('setting-area-name').value.trim();
+        const adminPin = document.getElementById('setting-admin-pin').value.trim();
+        if (!appName || !areaName || adminPin.length < 4) {
+          showToast('تأكد من ملء البيانات وأن رمز الأدمن 4 أحرف/أرقام على الأقل', 'error');
+          return;
+        }
+        state.settings = { appName, areaName, adminPin };
+        saveState();
+        showToast('تم حفظ الإعدادات بنجاح ✅');
+        renderAll();
+      });
+
+      // Export JSON
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'neighborhood_technicians_backup.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('تم تحميل ملف النسخة الاحتياطية JSON');
+      });
+
+      // Import JSON
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!Array.isArray(parsed.categories) || !Array.isArray(parsed.technicians)) {
+              throw new Error('invalid');
+            }
+            state = {
+              settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
+              categories: parsed.categories,
+              technicians: parsed.technicians,
+            };
+            saveState();
+            showToast('تم استيراد البيانات بنجاح 🎉');
+            renderAll();
+          } catch (err) {
+            showToast('ملف JSON غير صالح', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Reset Demo Data
+      document.getElementById('btn-reset-demo').addEventListener('click', () => {
+        askConfirm('استعادة البيانات الافتراضية', 'سيتم مسح التعديلات الحالية والعودة للبيانات التجريبية. هل تريد المتابعة؟', () => {
+          state = {
+            settings: { ...DEFAULT_SETTINGS },
+            categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+            technicians: JSON.parse(JSON.stringify(DEFAULT_TECHNICIANS)),
+          };
+          saveState();
+          showToast('تم استعادة البيانات الافتراضية');
+          renderAll();
+        });
+      });
+
+      // Confirm Modal YES button
+      document.getElementById('btn-confirm-yes').addEventListener('click', () => {
+        closeModal('modal-confirm');
+        if (typeof ui.pendingConfirmAction === 'function') {
+          const fn = ui.pendingConfirmAction;
+          ui.pendingConfirmAction = null;
+          fn();
+        }
+      });
+
+      // Close Modals (buttons & backdrop click)
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+      });
+      ['modal-pin', 'modal-tech-form', 'modal-reviews', 'modal-confirm'].forEach(id => {
+        document.getElementById(id).addEventListener('click', (e) => {
+          if (e.target.id === id) closeModal(id);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
