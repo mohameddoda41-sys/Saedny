@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ساعدني — دليل الخدمات والصيانة حولك</title>
+  <meta name="description" content="دليل ساعدني للفنيين والصيانة في منطقتك مع التواصل المباشر والتقييمات." />
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ساعدني" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -104,6 +112,10 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-install-pwa" type="button" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 transition shadow-sm">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>تثبيت التطبيق</span>
+        </button>
         <button id="btn-switch-public" type="button" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
           <i data-lucide="layout-grid" class="w-4 h-4"></i>
           <span>واجهة العملاء</span>
@@ -1723,6 +1735,47 @@
           if (e.target.id === id) closeModal(id);
         });
       });
+
+      // ==================== PWA INSTALL & SERVICE WORKER ====================
+      let deferredInstallPrompt = null;
+      const installBtn = document.getElementById('btn-install-pwa');
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (installBtn && ui.view === 'public') {
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+        }
+      });
+
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          const { outcome } = await deferredInstallPrompt.userChoice;
+          if (outcome === 'accepted') {
+            showToast('جاري تثبيت تطبيق ساعدني على جهازك 📲');
+          }
+          deferredInstallPrompt = null;
+          installBtn.classList.add('hidden');
+          installBtn.classList.remove('inline-flex');
+        });
+      }
+
+      window.addEventListener('appinstalled', () => {
+        if (installBtn) {
+          installBtn.classList.add('hidden');
+          installBtn.classList.remove('inline-flex');
+        }
+        showToast('تم تثبيت تطبيق ساعدني بنجاح ✅');
+      });
+
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
     });
   </script>
 </body>
