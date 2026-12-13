@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saedny-pwa-v1';
+const CACHE_NAME = 'saedny-fast-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -26,20 +26,22 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Never intercept Firebase live traffic
-  if (url.hostname.includes('firebaseio.com') || url.hostname.includes('googleapis.com')) {
-    return;
-  }
+  // Always hit network directly for live Firebase data
+  if (url.hostname.includes('firebaseio.com')) return;
 
+  // Stale-While-Revalidate for instant loading (index.html, Tailwind, Fonts, Icons)
   event.respondWith(
-    fetch(req)
-      .then((res) => {
-        if (res && res.status === 200 && (url.origin === self.location.origin)) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-        }
-        return res;
-      })
-      .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
+    caches.match(req).then((cached) => {
+      const networkFetch = fetch(req)
+        .then((res) => {
+          if (res && (res.status === 200 || res.type === 'opaque')) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => cached);
+      return cached || networkFetch;
+    })
   );
 });
