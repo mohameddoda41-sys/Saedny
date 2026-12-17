@@ -92,23 +92,7 @@
     .star-btn:hover {
       transform: scale(1.18);
     }
-    .neon-name {
-      color: #e0f2fe;
-      text-shadow:
-        0 0 6px #38bdf8,
-        0 0 14px #0ea5e9,
-        0 0 26px #2563eb;
-      letter-spacing: 0.4px;
-      animation: neonPulse 2.6s ease-in-out infinite alternate;
-    }
-    @keyframes neonPulse {
-      from {
-        text-shadow: 0 0 6px #38bdf8, 0 0 14px #0ea5e9, 0 0 24px #2563eb;
-      }
-      to {
-        text-shadow: 0 0 8px #7dd3fc, 0 0 20px #38bdf8, 0 0 36px #3b82f6;
-      }
-    }
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -439,26 +423,32 @@
   </main>
 
   <!-- ==================== FOOTER ==================== -->
-  <footer class="mt-auto bg-slate-950 border-t border-slate-800 py-6 px-4 text-white">
-    <div class="max-w-6xl mx-auto flex flex-col items-center gap-3 text-center">
-      <p class="text-xs font-semibold text-slate-400">تم إنشاء البرنامج بواسطة</p>
-      <div class="flex flex-wrap items-center justify-center gap-3">
-        <span class="neon-name text-lg sm:text-xl font-extrabold" dir="ltr">Eng/ Mohamed Mahmoud</span>
-        <a
-          href="https://wa.me/201040856745?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D8%A8%D8%B4%D9%85%D9%87%D9%86%D8%AF%D8%B3%20%D9%85%D8%AD%D9%85%D8%AF%D8%8C%20%D8%A8%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D8%B9%D8%A7%D9%83%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%B3%D8%A7%D8%B9%D8%AF%D9%86%D9%8A"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-emerald-500/30 ring-2 ring-emerald-400/40 transition-transform hover:scale-105 active:scale-95"
-        >
-          <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 32 32" aria-hidden="true">
-            <path d="M16.01 3.2c-7.07 0-12.8 5.73-12.8 12.8 0 2.26.59 4.46 1.71 6.4L3.1 29l6.79-1.78a12.74 12.74 0 0 0 6.12 1.56h.01c7.06 0 12.8-5.73 12.8-12.8 0-3.42-1.33-6.63-3.75-9.05A12.71 12.71 0 0 0 16.01 3.2zm0 23.43h-.01a10.6 10.6 0 0 1-5.41-1.48l-.39-.23-4.03 1.06 1.08-3.93-.25-.4a10.58 10.58 0 0 1-1.63-5.65c0-5.86 4.77-10.63 10.64-10.63 2.84 0 5.51 1.11 7.51 3.12a10.56 10.56 0 0 1 3.11 7.52c0 5.86-4.77 10.62-10.62 10.62zm5.83-7.95c-.32-.16-1.89-.93-2.18-1.04-.29-.11-.5-.16-.72.16-.21.32-.83 1.04-1.01 1.25-.19.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.59-.95-.85-1.59-1.9-1.78-2.22-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.72-1.73-.99-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66s1.15 3.09 1.31 3.3c.16.21 2.26 3.45 5.47 4.84.76.33 1.36.53 1.82.67.77.24 1.46.21 2.01.13.61-.09 1.89-.77 2.16-1.52.27-.75.27-1.39.19-1.52-.08-.13-.29-.21-.61-.37z"/>
-          </svg>
-          <span>للتواصل</span>
-        </a>
+  <footer class="mt-auto bg-slate-950 border-t border-slate-800 py-3.5 px-4 text-white">
+    <div class="max-w-6xl mx-auto flex flex-col items-center gap-2 text-center">
+      <p class="text-[11px] font-medium text-slate-400 leading-none">تم إنشاء البرنامج بواسطة</p>
+      <span class="text-sm sm:text-base font-extrabold text-sky-400 tracking-wide leading-tight" dir="ltr">Eng/ Mohamed Mahmoud</span>
+      <a
+        href="https://wa.me/201040856745?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D8%A8%D8%B4%D9%85%D9%87%D9%86%D8%AF%D8%B3%20%D9%85%D8%AD%D9%85%D8%AF%D8%8C%20%D8%A8%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D8%B9%D8%A7%D9%83%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%B3%D8%A7%D8%B9%D8%AF%D9%86%D9%8A"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition active:scale-95"
+      >
+        <svg class="w-3.5 h-3.5 fill-current shrink-0" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M16.01 3.2c-7.07 0-12.8 5.73-12.8 12.8 0 2.26.59 4.46 1.71 6.4L3.1 29l6.79-1.78a12.74 12.74 0 0 0 6.12 1.56h.01c7.06 0 12.8-5.73 12.8-12.8 0-3.42-1.33-6.63-3.75-9.05A12.71 12.71 0 0 0 16.01 3.2zm0 23.43h-.01a10.6 10.6 0 0 1-5.41-1.48l-.39-.23-4.03 1.06 1.08-3.93-.25-.4a10.58 10.58 0 0 1-1.63-5.65c0-5.86 4.77-10.63 10.64-10.63 2.84 0 5.51 1.11 7.51 3.12a10.56 10.56 0 0 1 3.11 7.52c0 5.86-4.77 10.62-10.62 10.62zm5.83-7.95c-.32-.16-1.89-.93-2.18-1.04-.29-.11-.5-.16-.72.16-.21.32-.83 1.04-1.01 1.25-.19.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.59-.95-.85-1.59-1.9-1.78-2.22-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.72-1.73-.99-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66s1.15 3.09 1.31 3.3c.16.21 2.26 3.45 5.47 4.84.76.33 1.36.53 1.82.67.77.24 1.46.21 2.01.13.61-.09 1.89-.77 2.16-1.52.27-.75.27-1.39.19-1.52-.08-.13-.29-.21-.61-.37z"/>
+        </svg>
+        <span>للتواصل</span>
+      </a>
+      <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 pt-1 text-[11px] font-semibold text-slate-300">
+        <button type="button" data-open-legal="privacy" class="hover:text-sky-400 transition">سياسة الخصوصية</button>
+        <span class="text-slate-700">•</span>
+        <button type="button" data-open-legal="terms" class="hover:text-sky-400 transition">الشروط والأحكام</button>
+        <span class="text-slate-700">•</span>
+        <button type="button" data-open-legal="cookies" class="hover:text-sky-400 transition">ملفات الارتباط</button>
+        <span class="text-slate-700">•</span>
+        <button type="button" data-open-legal="support" class="hover:text-sky-400 transition">الدعم</button>
       </div>
-      <div class="pt-2 border-t border-slate-800/80 w-full flex flex-col sm:flex-row items-center justify-between gap-1 text-[11px] text-slate-500">
+      <div class="pt-1.5 border-t border-slate-800/70 w-full flex items-center justify-center gap-2 text-[10px] text-slate-500">
         <span id="footer-brand-text">ساعدني — دليل خدمات محلي موثوق</span>
-        <span>جميع الحقوق محفوظة</span>
       </div>
     </div>
   </footer>
@@ -608,6 +598,121 @@
       <div class="flex gap-2">
         <button id="btn-confirm-yes" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition">تأكيد</button>
         <button type="button" data-close-modal="modal-confirm" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: LEGAL & SUPPORT PAGES ==================== -->
+  <div id="modal-legal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl modal-panel overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between gap-3 shrink-0 bg-slate-50">
+        <h3 id="legal-modal-title" class="text-base sm:text-lg font-extrabold text-slate-900">سياسة الخصوصية</h3>
+        <button type="button" data-close-modal="modal-legal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-200 hover:text-slate-700" aria-label="إغلاق">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar px-4 py-2.5 border-b border-slate-200 bg-white shrink-0">
+        <button type="button" data-legal-tab="privacy" class="legal-tab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white">سياسة الخصوصية</button>
+        <button type="button" data-legal-tab="terms" class="legal-tab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">الشروط والأحكام</button>
+        <button type="button" data-legal-tab="cookies" class="legal-tab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">ملفات الارتباط</button>
+        <button type="button" data-legal-tab="support" class="legal-tab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">التواصل والدعم</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto flex-1 text-sm text-slate-700 leading-relaxed space-y-4">
+        <!-- Privacy Policy -->
+        <div id="legal-pane-privacy" class="space-y-3">
+          <p class="text-xs text-slate-400 font-bold">Privacy Policy • آخر تحديث: ديسمبر 2026</p>
+          <p>نحترم خصوصيتك في تطبيق <strong>ساعدني</strong>، ونوضح لك هنا بكل شفافية كيفية التعامل مع البيانات داخل التطبيق:</p>
+          <div class="space-y-2">
+            <h4 class="font-extrabold text-slate-900">1. البيانات التي نجمعها</h4>
+            <p>• لا يتطلب تصفح التطبيق أو التواصل مع الفنيين إنشاء حساب أو تسجيل دخول.</p>
+            <p>• عند قيامك بإضافة تقييم أو تعليق لأحد الفنيين، يتم حفظ الاسم (اختياري)، عدد النجوم، نص التعليق، وتاريخ الإضافة في قاعدة بيانات <strong>Firebase Realtime Database</strong> لعرضه لمساعدة سكان المنطقة.</p>
+            <p>• بيانات الفنيين المعروضة (الاسم، رقم الهاتف، العنوان، ومواعيد العمل) يتم إدخالها بواسطة مسؤول التطبيق فقط بهدف تسهيل التواصل معهم.</p>
+          </div>
+          <div class="space-y-2">
+            <h4 class="font-extrabold text-slate-900">2. الموقع الجغرافي وخصوصية الجهاز</h4>
+            <p>لا يقوم التطبيق بتتبع موقعك الجغرافي (GPS) في الخلفية ولا يطلب صلاحيات الوصول إلى جهات الاتصال أو الصور. روابط الاتصال الهاتفي وواتساب وخرائط جوجل تنقلك مباشرة إلى تلك التطبيقات وفقاً لسياساتها الخاصة.</p>
+          </div>
+          <div class="space-y-2">
+            <h4 class="font-extrabold text-slate-900">3. مشاركة البيانات وحقوق الحذف</h4>
+            <p>لا نبيع أو نشارك بيانات المستخدمين مع أي جهات إعلانية. يحق لأي فني أو مستخدم طلب تعديل أو حذف بياناته أو تعليقاته في أي وقت عبر قسم <strong>التواصل والدعم</strong>.</p>
+          </div>
+        </div>
+
+        <!-- Terms & Conditions -->
+        <div id="legal-pane-terms" class="hidden space-y-3">
+          <p class="text-xs text-slate-400 font-bold">Terms &amp; Conditions • آخر تحديث: ديسمبر 2026</p>
+          <p>باستخدامك لتطبيق <strong>ساعدني</strong> فإنك توافق على الشروط والأحكام التالية:</p>
+          <div class="space-y-2">
+            <h4 class="font-extrabold text-slate-900">1. طبيعة الخدمة</h4>
+            <p>يعمل تطبيق <strong>ساعدني</strong> كدليل إلكتروني محلي لعرض أرقام وبيانات الفنيين وتقييمات العملاء فقط. التطبيق ليس طرفاً في أي اتفاق أو تعامل مالي أو تنفيذ خدمة بين العميل والفني.</p>
+          </div>
+          <div class="space-y-2">
+            <h4 class="font-extrabold text-slate-900">2. مسؤولية التعامل والأسعار</h4>
+            <p>يتم الاتفاق على السعر، المواعيد، والضمان مباشرة بين العميل والفني. إدارة التطبيق غير مسؤولة قانونياً أو مادياً عن جودة التنفيذ أو أي خلافات قد تنشأ بين الطرفين، ولكنها تلتزم باتخاذ إجراءات إدارية مثل حظر الفني في حال ثبوت شكاوى متكررة.</p>
+          </div>
+          <div class="space-y-2">
+            <h4 class="font-extrabold text-slate-900">3. سياسة التقييمات والمحتوى</h4>
+            <p>يجب أن تكون جميع التقييمات والتعليقات صادقة ومحترمة وتعكس تجربة فعلية. تحتفظ إدارة التطبيق بالحق الكامل في حذف أي تعليق مسيء أو غير لائق أو مضلل دون إشعار مسبق، وكذلك إضافة أو تعديل أو حظر أي فني من القائمة في أي وقت.</p>
+          </div>
+        </div>
+
+        <!-- Cookies Policy -->
+        <div id="legal-pane-cookies" class="hidden space-y-3">
+          <p class="text-xs text-slate-400 font-bold">Cookies &amp; Local Storage Policy • آخر تحديث: ديسمبر 2026</p>
+          <p>يوضح هذا القسم كيفية استخدام تطبيق <strong>ساعدني</strong> لملفات الارتباط وتقنيات التخزين المحلي على جهازك:</p>
+          <div class="space-y-2">
+            <h4 class="font-extrabold text-slate-900">1. التخزين المحلي والكاش (Local Storage &amp; Cache)</h4>
+            <p>لا يستخدم التطبيق ملفات ارتباط إعلانية أو ملفات تتبع لسلوكك عبر الإنترنت. نعتمد فقط على التخزين المحلي الضروري (<strong>localStorage</strong> و <strong>Service Worker Cache</strong>) لحفظ نسخة سريعة من واجهة التطبيق والأقسام على جهازك عشان يفتح بسرعة ويقلل استهلاك باقة الإنترنت.</p>
+          </div>
+          <div class="space-y-2">
+            <h4 class="font-extrabold text-slate-900">2. خدمات الطرف الثالث</h4>
+            <p>عند استخدامك لروابط خارجية داخل التطبيق (مثل خرائط جوجل أو واتساب) أو استضافة الخطوط والبيانات (Google Fonts / Firebase)، قد تستخدم هذه الخدمات ملفات تقنية ضرورية لتشغيل الخدمة وفقاً لسياساتها.</p>
+          </div>
+          <div class="space-y-2">
+            <h4 class="font-extrabold text-slate-900">3. التحكم في البيانات المحفوظة</h4>
+            <p>يمكنك مسح الكاش أو بيانات التخزين المحلي في أي وقت من إعدادات المتصفح أو من إعدادات التطبيق على هاتفك.</p>
+          </div>
+        </div>
+
+        <!-- Contact & Support -->
+        <div id="legal-pane-support" class="hidden space-y-4">
+          <p class="text-xs text-slate-400 font-bold">Contact &amp; Support • الدعم الفني والإدارة</p>
+          <p>يسعدنا تواصلك معنا في أي وقت بخصوص تطبيق <strong>ساعدني</strong> سواء لـ:</p>
+          <ul class="list-disc pr-5 space-y-1 text-slate-600 text-xs sm:text-sm">
+            <li>طلب إضافة فني جديد وموثوق في المنطقة.</li>
+            <li>الإبلاغ عن رقم هاتف غير صحيح أو تقديم شكوى ضد فني.</li>
+            <li>طلب تعديل أو حذف بيانات فني أو تعليق.</li>
+            <li>اقتراح أقسام جديدة أو الإبلاغ عن مشكلة تقنية في التطبيق.</li>
+          </ul>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-500">المطور ومسؤول التطبيق</span>
+              <span class="text-sm font-extrabold text-slate-900" dir="ltr">Eng/ Mohamed Mahmoud</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-500">رقم التواصل والواتساب</span>
+              <span class="text-sm font-mono font-bold text-slate-900" dir="ltr">01040856745</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <a
+                href="https://wa.me/201040856745?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D8%A8%D8%B4%D9%85%D9%87%D9%86%D8%AF%D8%B3%20%D9%85%D8%AD%D9%85%D8%AF%D8%8C%20%D8%A8%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D8%B9%D8%A7%D9%83%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D8%A7%D9%84%D8%AF%D8%B9%D9%85%20%D9%81%D9%8A%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%B3%D8%A7%D8%B9%D8%AF%D9%86%D9%8A"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm"
+              >
+                <span>واتساب الدعم</span>
+              </a>
+              <a
+                href="tel:01040856745"
+                class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-sm"
+              >
+                <span>اتصال مباشر</span>
+              </a>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1823,11 +1928,47 @@
       document.querySelectorAll('[data-close-modal]').forEach(btn => {
         btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
       });
-      ['modal-pin', 'modal-tech-form', 'modal-reviews', 'modal-confirm'].forEach(id => {
+      ['modal-pin', 'modal-tech-form', 'modal-reviews', 'modal-confirm', 'modal-legal'].forEach(id => {
         document.getElementById(id).addEventListener('click', (e) => {
           if (e.target.id === id) closeModal(id);
         });
       });
+
+      // ==================== LEGAL & SUPPORT MODAL ====================
+      const LEGAL_TITLES = {
+        privacy: 'سياسة الخصوصية (Privacy Policy)',
+        terms: 'الشروط والأحكام (Terms & Conditions)',
+        cookies: 'سياسة ملفات الارتباط (Cookies Policy)',
+        support: 'التواصل والدعم (Contact & Support)',
+      };
+
+      function openLegalTab(tabKey) {
+        const key = LEGAL_TITLES[tabKey] ? tabKey : 'privacy';
+        document.getElementById('legal-modal-title').textContent = LEGAL_TITLES[key];
+        ['privacy', 'terms', 'cookies', 'support'].forEach(k => {
+          document.getElementById(`legal-pane-${k}`).classList.toggle('hidden', k !== key);
+        });
+        document.querySelectorAll('.legal-tab-btn').forEach(btn => {
+          const active = btn.dataset.legalTab === key;
+          btn.className = active
+            ? 'legal-tab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white'
+            : 'legal-tab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
+        });
+        openModal('modal-legal');
+        renderIcons();
+      }
+
+      document.querySelectorAll('[data-open-legal]').forEach(btn => {
+        btn.addEventListener('click', () => openLegalTab(btn.dataset.openLegal));
+      });
+      document.querySelectorAll('[data-legal-tab]').forEach(btn => {
+        btn.addEventListener('click', () => openLegalTab(btn.dataset.legalTab));
+      });
+
+      const initialHash = (window.location.hash || '').replace('#', '');
+      if (LEGAL_TITLES[initialHash]) {
+        openLegalTab(initialHash);
+      }
 
       // ==================== PWA INSTALL & SERVICE WORKER ====================
       let deferredInstallPrompt = null;
